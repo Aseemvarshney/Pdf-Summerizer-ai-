@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Analyzer | Intelligent Summarization</title>
+    <link rel="stylesheet" href="style.css?v=2.5">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+    <!-- Auth Section -->
+    <div id="auth-section" class="auth-container">
+        <div class="auth-card">
+            <h1>Welcome Back</h1>
+            <p>Sign in to your AI Document Analyzer account</p>
+
+            <div class="role-selector">
+                <button class="role-btn active" onclick="setRole('student')">Student</button>
+                <button class="role-btn" onclick="setRole('teacher')">Teacher</button>
+                <button class="role-btn" onclick="setRole('other')">Other</button>
+            </div>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" placeholder="name@example.com" id="email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" placeholder="••••••••" id="password">
+            </div>
+
+            <button class="auth-btn" onclick="login()">Sign In</button>
+
+            <div class="divider">or continue with</div>
+
+            <button class="google-btn">
+                <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" width="20" alt="Google">
+                Google
+            </button>
+
+            <p style="margin-top: 1.5rem; font-size: 0.875rem;">
+                <span id="auth-toggle-text"></span>Don't have an account? </span>
+                <a href="javascript:void(0)" id="auth-toggle-link" onclick="toggleAuthMode()"
+                    style="color: var(--primary-color);">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="dashboard-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="sidebar-toggle" onclick="toggleSidebar()" title="Close Sidebar">
+                    <i class="fas fa-columns"></i>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <div class="nav-item" onclick="newChat()">
+                    <i class="far fa-edit"></i>
+                    <span>New chat</span>
+                </div>
+                <div class="nav-item" onclick="openSearchChats()">
+                    <i class="fas fa-search"></i>
+                    <span>Search chats</span>
+                </div>
+                <div class="nav-item" onclick="openImages()">
+                    <i class="far fa-images"></i>
+                    <span>Images</span>
+                </div>
+                <div class="nav-item" onclick="openApps()">
+                    <i class="fas fa-th-large"></i>
+                    <span>Apps</span>
+                </div>
+                <div class="nav-item" onclick="openCodex()">
+                    <i class="fas fa-terminal"></i>
+                    <span>Codex</span>
+                </div>
+                <div class="nav-item" onclick="openGPTs()">
+                    <i class="fas fa-cube"></i>
+                    <span>GPTs</span>
+                </div>
+                <div class="nav-item" onclick="openProjects()">
+                    <i class="far fa-folder-open"></i>
+                    <span>Projects</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-label">Your chats</div>
+                <nav class="chat-history" id="chat-history">
+                    <!-- Chat list will be populated here -->
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="profile-section" onclick="toggleSettingsModal()">
+                    <div class="avatar-circle">AV</div>
+                    <div class="profile-info">
+                        <div class="profile-name" id="user-display-name">Aseem Varshney</div>
+                        <div class="profile-status">Settings</div>
+                    </div>
+                    <i class="fas fa-cog" style="font-size: 0.75rem; color: #b4b4b4;"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="sidebar-toggle-main hidden" onclick="toggleSidebar()" title="Open Sidebar">
+                    <i class="fas fa-columns"></i>
+                </div>
+                <div class="model-selector">
+                    <span style="font-weight: 600; font-size: 1.1rem; color: var(--text-secondary);">ChatGPT 4o</span>
+                    <i class="fas fa-chevron-down" style="font-size: 0.8rem; color: var(--text-secondary);"></i>
+                </div>
+                <div class="header-controls">
+                    <div class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </div>
+                    <div class="user-avatar-small">AV</div>
+                </div>
+            </header>
+
+            <div class="chat-area" id="chat-area">
+                <!-- Welcome Screen (Only shown when chat is empty) -->
+                <div class="welcome-screen" id="welcome-screen">
+                    <h1 class="welcome-title">What can I help with?</h1>
+                </div>
+                <!-- Messages will appear here -->
+            </div>
+
+            <!-- Floating Input Bar -->
+            <div class="input-container-wrapper">
+                <div class="input-container">
+                    <div class="icon-btn" onclick="triggerFileUpload()" title="Upload File">
+                        <i class="fas fa-paperclip"></i>
+                    </div>
+                    <input type="file" id="file-upload" class="hidden" accept=".pdf,image/*">
+
+                    <input type="text" id="user-input" placeholder="Message ChatGPT" autocomplete="off">
+
+                    <div class="input-actions">
+                        <div id="mic-btn" class="icon-btn voice-btn" onclick="toggleVoiceInput()" title="Voice Input">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <div id="stop-btn" class="icon-btn stop-btn hidden" onclick="stopRequest()"
+                            title="Stop Generation">
+                            <i class="fas fa-square"></i>
+                        </div>
+                        <div id="send-btn" class="icon-btn send-btn" onclick="sendMessage()" title="Send Message">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-text">
+                    ChatGPT can make mistakes. Check important info.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="share-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Share this Chat</h3>
+            <div class="share-btns">
+                <i class="fab fa-whatsapp share-btn whatsapp" onclick="share('whatsapp')"></i>
+                <i class="fab fa-twitter share-btn twitter" onclick="share('twitter')"></i>
+                <i class="fas fa-envelope share-btn gmail" onclick="share('gmail')"></i>
+            </div>
+            <button class="auth-btn" style="margin-top: 2rem;" onclick="closeShareModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content settings-content">
+            <div class="modal-header">
+                <h2>API Settings</h2>
+                <i class="fas fa-times close-icon" onclick="toggleSettingsModal()"></i>
+            </div>
+            <div class="settings-body">
+                <div class="setting-item">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <label for="custom-api-key" style="margin-bottom: 0;">Gemini API Key</label>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank"
+                            style="font-size: 0.75rem; color: var(--primary-color); font-weight: 600; text-decoration: none;">Get
+                            a Free Key <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                    <input type="password" id="custom-api-key" placeholder="Enter your Gemini API Key">
+                    <p class="setting-desc">Use your own key to bypass server limits. Keys are stored safely in your
+                        browser.</p>
+                </div>
+                <div class="setting-item">
+                    <label for="model-select">Preferred Model</label>
+                    <select id="model-select">
+                        <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite (Speed)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Balanced)</option>
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Advanced)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary logout" onclick="logout()">Logout</button>
+                <div style="flex:1"></div>
+                <button class="modal-btn secondary" onclick="toggleSettingsModal()">Cancel</button>
+                <button class="modal-btn primary" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="version-tag"
+        style="position: fixed; bottom: 10px; right: 10px; font-size: 10px; color: var(--text-secondary); opacity: 0.5; z-index: 9999;">
+        v2.7 (Diagnostic Mode)</div>
+    <script src="script.js?v=2.7"></script>
+</body>
+
+</html>

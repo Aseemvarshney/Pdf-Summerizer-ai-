@@ -1,0 +1,10 @@
+flask
+flask-cors
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+google-generativeai
+python-dotenv
+PyPDF2
+flask-sqlalchemy
+passlib
